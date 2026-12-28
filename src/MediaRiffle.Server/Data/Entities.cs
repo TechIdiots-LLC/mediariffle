@@ -219,6 +219,8 @@ public sealed class MediaFile
     public int? DiscNumber { get; set; }
     public int? TrackNumber { get; set; }
     public string? TrackArtist { get; set; }
+    /// <summary>A track's genre tag, "" when it has none; null when it was scanned before genres were kept (see Mixes.MixBuilder).</summary>
+    public string? Genre { get; set; }
 
     public string Title { get; set; } = string.Empty;
     public long Size { get; set; }

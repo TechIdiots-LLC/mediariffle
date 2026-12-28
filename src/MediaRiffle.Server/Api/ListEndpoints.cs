@@ -19,6 +19,8 @@ public static class ListEndpoints
 
     public sealed record ItemListsRequest(List<string>? Tags);
     public sealed record RenameListRequest(string? Name);
+    public sealed record AddTracksRequest(List<int>? Ids);
+    private const int MaxTracksAtOnce = 500;
 
     public static void MapListEndpoints(this WebApplication app)
     {
@@ -109,6 +111,17 @@ public static class ListEndpoints
             return Results.Ok(new { tag = stored, favorites = IsFavorites(stored), shows, movies, artists, albums, tracks, games });
         }).AllowDevices();
 
+        // Songs onto a list (a new one, or after what's on it), in the order given
+        g.MapPost("/lists/{tag}/tracks", async (string tag, AddTracksRequest req, ClaimsPrincipal me, UserManager<AppUser> users, AppDbContext db) =>
+        {
+            var (name, error) = ListName(tag);
+            if (name is null) return Results.BadRequest(new { error });
+            var ids = (req.Ids ?? []).Distinct().ToList();
+            if (ids.Count is 0 or > MaxTracksAtOnce) return Results.BadRequest(new { error = $"Add 1 to {MaxTracksAtOnce} songs at a time." });
+            var (stored, added) = await AddTracksAsync(db, users.GetUserId(me)!, name, ids);
+            return added is null ? Results.BadRequest(new { error = "That's more list entries than one account can have." }) : Results.Ok(new { tag = stored, added });
+        });
+
         // The user's lists as a CSV file (all of them, or `tag`), to keep, edit and import again. Not "/lists/…": that
         // would hide a list of the same name.
         g.MapGet("/list-file", async (string? tag, ClaimsPrincipal me, UserManager<AppUser> users, AppDbContext db) =>
@@ -195,6 +208,27 @@ public static class ListEndpoints
             await db.SaveChangesAsync();
             return Results.Ok(await Of(db, userId, item).Select(t => t.Tag).OrderBy(t => t).ToListAsync());
         });
+    }
+
+    /// <summary>
+    /// Puts songs on a user's list, after what's there and in their order; those on it already stay where they are. The
+    /// list's name as it's kept, and how many were added (null: more than an account can have, so none).
+    /// </summary>
+    internal static async Task<(string Name, int? Added)> AddTracksAsync(AppDbContext db, string userId, string name, List<int> ids)
+    {
+        var mine = db.UserTags.Where(t => t.UserId == userId);
+        var onIt = await mine.Where(t => t.Tag == name).ToListAsync();
+        // A list keeps the spelling it was started with
+        name = onIt.FirstOrDefault()?.Tag ?? name;
+        var real = (await db.MediaFiles.Where(f => ids.Contains(f.Id) && f.Kind == MediaKind.Track).Select(f => f.Id).ToListAsync()).ToHashSet();
+        var adding = ids.Where(id => real.Contains(id) && !onIt.Any(t => t.MediaFileId == id)).ToList();
+        if (await mine.CountAsync() + adding.Count > MaxEntriesPerUser) return (name, null);
+        // The order of a list is when each was added
+        var at = DateTime.UtcNow;
+        foreach (var id in adding)
+            db.UserTags.Add(new UserTag { UserId = userId, Tag = name, MediaFileId = id, CreatedUtc = at = at.AddMilliseconds(1) });
+        await db.SaveChangesAsync();
+        return (name, adding.Count);
     }
 
     /// <summary>What's being listed: exactly one of these.</summary>

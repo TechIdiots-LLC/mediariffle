@@ -190,6 +190,7 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<MediaRiffle.Server
 builder.Services.AddSingleton<MediaRiffle.Server.Plugins.PluginStore>();
 builder.Services.AddSingleton<LlmSettingsStore>();
 builder.Services.AddSingleton(_ => new LlmClient());
+builder.Services.AddSingleton<MediaRiffle.Server.Mixes.MixMaker>();
 builder.Services.AddSingleton(_ => new DevicePairings(TimeProvider.System));
 
 var app = builder.Build();
@@ -261,6 +262,7 @@ app.MapEmulatorEndpoints();
 app.MapGamePlayEndpoints();
 app.MapPluginEndpoints();
 app.MapLlmEndpoints();
+app.MapMixEndpoints();
 app.MapPlayHistoryEndpoints();
 app.MapMusicCastEndpoints();
 app.MapExternalPlayerEndpoints();

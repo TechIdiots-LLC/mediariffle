@@ -20,6 +20,20 @@ Under **Admin → AI**:
 
 **Save and test** asks each address a small question and says what came back. Tick **On** when it works.
 
+## AI playlists
+
+**✨ AI playlist**, on the Music tab, asks what you'd like to hear ("upbeat 90s rock for a long drive") and how many
+songs (5 to 100). On a list, category, library or artist it picks from that music only. The model works in the
+background: you can leave the page and come back to it. What it picks can be played, or saved as a list, which is what
+keeps it; a server restart or your next AI playlist replaces it.
+
+The model picks from a numbered list of songs with their album, year, genre and your rating, so it can only pick what's
+in the library. Up to 500 songs are offered at once, fewer with a small context (about 200 at 8192 tokens). When there
+are more, it's first asked which artists fit, and then picks from their songs, with those you like and haven't heard
+lately offered first. Hidden music is left out. With a big library, a context of 32768 or more gives it a better choice.
+
+One playlist is made at a time; others wait their turn.
+
 ## What is sent
 
 What the user typed, and names from the library (songs, albums, artists, genres, years) with that user's ratings. Never

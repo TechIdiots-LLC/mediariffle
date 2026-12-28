@@ -7,7 +7,10 @@ using System.Text.RegularExpressions;
 namespace MediaRiffle.Server.Llm;
 
 /// <summary>What went wrong asking the model, in words an admin can act on.</summary>
-public sealed class LlmException(string message) : Exception(message);
+public class LlmException(string message) : Exception(message);
+
+/// <summary>The server couldn't be asked, or refused: the message names it, so it's for admins only.</summary>
+public sealed class LlmServerException(string message) : LlmException(message);
 
 /// <summary>Asks the model set under Admin → AI a question whose answer is a JSON object of a given shape.</summary>
 public sealed partial class LlmClient(HttpMessageHandler? handler = null)
@@ -43,7 +46,7 @@ public sealed partial class LlmClient(HttpMessageHandler? handler = null)
                 if (server == s.Url) Interlocked.Exchange(ref _mainDownUntil, Environment.TickCount64 + (long)MainDownFor.TotalMilliseconds);
             }
         }
-        throw new LlmException(string.Join("; ", failed));
+        throw new LlmServerException(string.Join("; ", failed));
     }
 
     private sealed class ServerDownException(string message) : Exception(message);
@@ -75,7 +78,7 @@ public sealed partial class LlmClient(HttpMessageHandler? handler = null)
 
         var reply = Parse(text) as JsonObject;
         if (status >= 500) throw new ServerDownException($"answered {status}{ErrorIn(reply)}");
-        if (status != 200) throw new LlmException($"{server} answered {status}{ErrorIn(reply)}");
+        if (status != 200) throw new LlmServerException($"{server} answered {status}{ErrorIn(reply)}");
         return ReadAnswer(s.Api, reply);
     }
 

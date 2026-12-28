@@ -9,6 +9,7 @@ import { adminGate, mfaSettings, askCheck } from './mfa.js';
 import { requestsView } from './requests.js';
 import { adminPluginsSection, pluginTiles } from './plugins.js';
 import { adminAiSection } from './ai-settings.js';
+import { mixView } from './mix.js';
 import { gameTiles, gameView, systemView, adminGamesSection, continueTiles } from './games.js';
 
 const view = document.getElementById('view');
@@ -63,7 +64,7 @@ function tabOf(hash) {
   if (m) return m[1];
   if (/^#\/show\//.test(hash)) return 'shows';
   if (/^#\/movie\//.test(hash)) return 'movies';
-  if (/^#\/(artist|album|listen)\/|^#\/now$/.test(hash)) return 'music';
+  if (/^#\/(artist|album|listen)\/|^#\/now$|^#\/mix(\?|$)/.test(hash)) return 'music';
   if (/^#\/(game|system)\//.test(hash)) return 'games';
   if (/^#\/(admin|profile|link)$/.test(hash)) return '';
   return null;
@@ -126,6 +127,8 @@ const routes = [
   [/^#\/play\/(\d+)$/, m => playView(+m[1])],
   [/^#\/listen\/(\d+)$/, m => listenView(+m[1])],
   [/^#\/now$/, nowView],
+  // An AI playlist, picked from what the link names (?list=…, ?tag=…, ?library=…, ?artist=…) or from all the music
+  [/^#\/mix(?:\?(.*))?$/, m => aiPlaylistView(new URLSearchParams(m[1] ?? ''))],
   [/^#\/requests$/, () => requestsView(view, { isAdmin: state.user.isAdmin })],
   [/^#\/admin$/, adminView],
   [/^#\/profile$/, profileView],
@@ -690,7 +693,26 @@ function playButtons(what, label, disabled = false) {
     h('button', { onclick: () => go(''), disabled }, '▶ Play all'),
     h('button', { class: 'secondary', onclick: () => go('shuffle'), disabled }, '🔀 Shuffle'),
     h('button', { class: 'secondary', disabled, onclick: () => go('smart'),
-      title: 'More of what you play through, less of what you skip, and what you haven\'t played lately or at all first' }, '🎯 Smart shuffle'));
+      title: 'More of what you play through, less of what you skip, and what you haven\'t played lately or at all first' }, '🎯 Smart shuffle'),
+    // Music only: the model picks songs
+    state.ai && (what.tab === 'music' || what.artist) ? aiPlaylistLink(what, label) : null);
+}
+
+function aiPlaylistLink(what = {}, label = '') {
+  const { tab, ...from } = what;
+  const params = new URLSearchParams(label ? { ...from, label } : from);
+  return h('a', { class: 'chip', href: `#/mix${params.size ? `?${params}` : ''}`, title: 'Say what you\'d like to hear, and AI picks from the music here' }, '✨ AI playlist');
+}
+
+async function aiPlaylistView(params) {
+  const from = {};
+  for (const k of ['tag', 'list']) if (params.get(k)) from[k] = params.get(k);
+  for (const k of ['library', 'artist']) if (+params.get(k) > 0) from[k] = +params.get(k);
+  if (!state.ai) { mount(view, h('p', {}, 'AI is off on this server.', state.user.isAdmin ? [' ', h('a', { href: '#/admin' }, 'Set it up under Admin → AI')] : '')); return; }
+  let left = false, cleanup = null;
+  onLeave(() => { left = true; cleanup?.(); });
+  cleanup = await mixView(view, from, Object.keys(from).length ? params.get('label') || 'part of the music' : null);
+  if (left) cleanup();
 }
 
 // An IMDb title search (the library has no IMDb ids), with the year when there is one
@@ -904,6 +926,7 @@ async function tabView(tab) {
     mount(view,
       editing ? h('div', { class: 'row home-bar' },
         h('span', { class: 'muted' }, 'Drag a heading (or use ▲ ▼) to reorder; untick Show to hide a section.')) : null,
+      music && state.ai && !editing ? h('p', {}, aiPlaylistLink()) : null,
       layout.map(sectionView));
   };
   draw();

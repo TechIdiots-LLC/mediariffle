@@ -9,6 +9,9 @@
 - **AI server settings**: Admin → AI sets the language model MediaRiffle may ask: an Ollama or OpenAI-style server
   with its model, key, thinking, context and time limit, a backup server for when the first can't answer, and a test.
   Off until an admin sets it up.
+- **AI playlists**: with a model set up under Admin → AI, the Music tab (and a list, category, library or artist)
+  offers ✨ AI playlist: say what you'd like to hear and how many songs, and the model picks them from your own music,
+  going by genre, year and your ratings. Play the result, or save it as a list. docs/ai.md says how it chooses.
 - _...Add new stuff here..._
 
 ### 🐞 Bug fixes

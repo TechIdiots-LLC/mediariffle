@@ -343,6 +343,7 @@ public sealed partial class LibraryScanner : BackgroundService
 
         file.AlbumId = album.Id;
         file.TrackArtist = trackArtist;
+        file.Genre = Mixes.MixBuilder.GenreOf(probe);
         file.DiscNumber = LeadingNumber(probe.Tag("disc", "discnumber")) ?? fromPath.Disc;
         file.TrackNumber = LeadingNumber(probe.Tag("track", "tracknumber")) ?? fromPath.Track;
         file.Title = probe.Tag("title") ?? fromPath.Title;

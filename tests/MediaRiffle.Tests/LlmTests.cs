@@ -59,7 +59,7 @@ public class LlmTests
     public async Task ARefusedQuestionIsntAskedAgain()
     {
         var fake = new Fake((_, _) => Reply("{\"error\":\"model 'm' not found\"}", HttpStatusCode.NotFound));
-        var ex = await Assert.ThrowsAsync<LlmException>(() => Ask(new LlmClient(fake), Main));
+        var ex = await Assert.ThrowsAsync<LlmServerException>(() => Ask(new LlmClient(fake), Main));
         Assert.Contains("model 'm' not found", ex.Message);
         Assert.Single(fake.Asked);
     }

@@ -98,33 +98,16 @@ public static class LibraryEndpoints
         g.MapGet("/queue", async (string? tag, string? list, int? library, int? show, int? album, int? artist, bool? shuffle, bool? smart, string? tab,
             ClaimsPrincipal me, UserManager<AppUser> users, LibraryCatalog catalog, AppDbContext db) =>
         {
-            var enabled = catalog.Enabled.Select(l => l.Id).ToHashSet();
+            var name = list?.Trim() ?? "";
+            if (show is null && album is null && artist is null && library is null && string.IsNullOrWhiteSpace(tag) && name.Length == 0)
+                return Results.BadRequest(new { error = "Say what to play: a tag, a list, a library, a show, an album or an artist." });
             var userId = users.GetUserId(me)!;
-            var q = HiddenEndpoints.NotHidden(db, userId, db.MediaFiles.Where(f => f.ProbeError == null && f.ProbeJson != ""));
-            if (Tabs.Kinds(tab) is { } kinds) q = q.Where(f => kinds.Contains(f.Kind));
-            Dictionary<int, DateTime>? playlist = null;
-            if (show is { } sid) q = q.Where(f => f.ShowId == sid);
-            else if (album is { } alid) q = q.Where(f => f.AlbumId == alid);
-            else if (artist is { } arid) q = q.Where(f => db.Albums.Any(a => a.Id == f.AlbumId && a.ArtistId == arid));
-            else if (library is { } lid) q = q.Where(f => f.LibraryId == lid);
-            else if (!string.IsNullOrWhiteSpace(tag))
-            {
-                // The tagged libraries' files, and what a category made from a list holds
-                var ids = catalog.WithTag(tag);
-                var made = db.CategoryItems.Where(c => c.Tag == tag.Trim());
-                q = q.Where(f => ids.Contains(f.LibraryId)).Union(ListEndpoints.FilesIn(db, made, q));
-            }
-            else if (!string.IsNullOrWhiteSpace(list))
-            {
-                var name = list.Trim();
-                var mine = db.UserTags.Where(t => t.UserId == userId && t.Tag == name);
-                q = ListEndpoints.FilesIn(db, mine, q);
-                // A playlist (single tracks only) plays in the order its tracks were added
-                playlist = await mine.Where(t => t.MediaFileId != null).ToDictionaryAsync(t => t.MediaFileId!.Value, t => t.CreatedUtc);
-            }
-            else return Results.BadRequest(new { error = "Say what to play: a tag, a list, a library, a show, an album or an artist." });
+            var q = QueueFiles.In(db, catalog, userId, new QueueScope(tag, list, library, show, album, artist, tab));
+            // A playlist (single tracks only) plays in the order its tracks were added
+            var playlist = show is null && album is null && artist is null && library is null && string.IsNullOrWhiteSpace(tag)
+                ? await db.UserTags.Where(t => t.UserId == userId && t.Tag == name && t.MediaFileId != null).ToDictionaryAsync(t => t.MediaFileId!.Value, t => t.CreatedUtc)
+                : null;
 
-            q = q.Where(f => enabled.Contains(f.LibraryId));
             var rows = await q
                 .Select(f => new
                 {

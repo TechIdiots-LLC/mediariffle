@@ -34,8 +34,14 @@ export async function startQueue(what, order, label, startId = null) {
   const found = items.findIndex(x => x.id === startId);
   if (startId !== null && found < 0) { clearQueue(); location.hash = `#/play/${startId}`; return; }
   if (!items.length) throw new Error('Nothing to play here yet.');
-  const index = Math.max(0, found);
-  saveQueue({ label: (ORDER_NAMES[order] ?? '') + label, items, index });
+  playItems((ORDER_NAMES[order] ?? '') + label, items, startId);
+}
+
+// Plays these items ({ id, title, audio }) as they are, from `startId` or the first
+export function playItems(label, items, startId = null) {
+  if (!items.length) return;
+  const index = Math.max(0, items.findIndex(x => x.id === startId));
+  saveQueue({ label, items, index });
   if (items[index].audio && audioHandler) audioHandler(index);
   else location.hash = pageFor(items[index]);
 }
