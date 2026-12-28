@@ -2,14 +2,19 @@
 
 ## master
 ### ✨ Features and improvements
-- **Plugins**: Admin → Plugins adds a plugin, a zip that brings something of its own to MediaRiffle; for now that's a
-  game that runs in the browser, with a tile on the Games tab (which then shows without a Games library too). Files a
-  plugin needs but can't include, such as those of a game you own, are added there as well, and only signed-in users
-  get them. docs/plugins.md says how to make one.
 - _...Add new stuff here..._
 
 ### 🐞 Bug fixes
 - _...Add new stuff here..._
+
+## 0.23.0
+### ✨ Features and improvements
+- **Plugins**: Admin → Plugins adds a plugin, a zip that brings something of its own to MediaRiffle; for now that's a
+  game that runs in the browser, with a tile on the Games tab (which then shows without a Games library too). Files a
+  plugin needs but can't include, such as those of a game you own, are added there as well, and only signed-in users
+  get them. docs/plugins.md says how to make one.
+
+### 🐞 Bug fixes
 
 ## 0.22.0
 ### ✨ Features and improvements
