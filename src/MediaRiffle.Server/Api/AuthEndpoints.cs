@@ -30,7 +30,7 @@ public static class AuthEndpoints
     {
         var g = app.MapGroup("/api/auth");
 
-        g.MapGet("/state", async (HttpContext ctx, ClaimsPrincipal user, UserManager<AppUser> users, IOptions<MediaRiffleOptions> options, Library.LibraryCatalog catalog) =>
+        g.MapGet("/state", async (HttpContext ctx, ClaimsPrincipal user, UserManager<AppUser> users, IOptions<MediaRiffleOptions> options, Library.LibraryCatalog catalog, Plugins.PluginStore plugins) =>
         {
             // The account in use stays at the top of this device's list, with its stamp as it is now (it changes with
             // e.g. setting up two-step verification, which would otherwise make switching back ask for the password)
@@ -46,7 +46,7 @@ public static class AuthEndpoints
                     ? new { name = me.UserName, isAdmin = user.IsInRole(Roles.Admin), avatar = Avatars.Of(me), homeLayout = Media.HomeLayout.Of(me.HomeLayout) }
                     : null,
                 // The top tabs there is something for (Shows, Movies, Music, Games)
-                tabs = me is not null ? Library.Tabs.For(catalog.Enabled) : null,
+                tabs = me is not null ? Library.Tabs.For(catalog.Enabled, plugins.HasGames) : null,
                 // Other accounts signed in on this device, for Switch user
                 deviceAccounts = DeviceAccounts.Read(ctx).Count,
             };

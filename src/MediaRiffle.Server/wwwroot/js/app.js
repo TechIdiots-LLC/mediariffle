@@ -7,6 +7,7 @@ import { music, nowPlayingView, trackRows } from './music.js';
 import { avatarEl, BUILT_IN, photoToJpeg } from './avatar.js';
 import { adminGate, mfaSettings, askCheck } from './mfa.js';
 import { requestsView } from './requests.js';
+import { adminPluginsSection, pluginTiles } from './plugins.js';
 import { gameTiles, gameView, systemView, adminGamesSection, continueTiles } from './games.js';
 
 const view = document.getElementById('view');
@@ -793,9 +794,11 @@ async function tabView(tab) {
   if (!(state.tabs ?? []).includes(tab)) { forward('#/'); return; }
   try { localStorage.setItem(TAB_KEY, tab); } catch { }
   const music = tab === 'music', games = tab === 'games', shows = tab === 'shows', movies = tab === 'movies';
-  const [allLibraries, recent, tags, lists, favorites, systems, added] = await Promise.all([api('/api/libraries'),
+  const [allLibraries, recent, tags, lists, favorites, systems, added, plugins] = await Promise.all([api('/api/libraries'),
     shows || movies ? api(`/api/continue?tab=${tab}`) : games ? api('/api/games/continue') : [], api('/api/tags'), api('/api/lists'),
-    api(`/api/lists/${FAVORITES}`), games ? api('/api/games/systems') : [], shows || movies ? api(`/api/added?tab=${tab}`) : {}]);
+    api(`/api/lists/${FAVORITES}`), games ? api('/api/games/systems') : [], shows || movies ? api(`/api/added?tab=${tab}`) : {},
+    games ? api('/api/plugins') : []]);
+  const gamePlugins = plugins.filter(p => p.kind === 'game');
   const libraries = allLibraries.filter(l => libraryTabs(l).includes(tab));
   const myLists = lists.filter(l => !isFavorites(l.tag) && l[tab] > 0);
   const myTags = tags.filter(t => t[tab] > 0 || t.libraryTabs?.includes(tab));
@@ -815,7 +818,9 @@ async function tabView(tab) {
     systems: games ? { title: 'Systems', body: systems.length ? h('div', { class: 'chips' }, systems.map(s =>
       h('a', { class: 'chip' + (s.playable ? '' : ' off'), href: `#/system/${encodeURIComponent(s.id)}`, title: s.playable ? null : 'Not playable in a browser' },
         s.name, h('span', { class: 'muted' }, ` ${s.games}`)))) : null } : undefined,
-    libraries: { title: 'Libraries', body: libraries.length
+    // Games that aren't in a library: plugins an admin added
+    plugins: games ? { title: 'Browser games', body: gamePlugins.length ? h('div', { class: 'grid' }, pluginTiles(gamePlugins)) : null } : undefined,
+    libraries: { title: 'Libraries', body: !libraries.length && gamePlugins.length ? null : libraries.length
       ? h('div', { class: 'grid' }, libraries.map(l =>
           h('a', { class: 'tile card', href: `#/library/${l.id}/${tab}` },
             h('div', { class: 'name' }, l.name), h('div', { class: 'sub' }, `${(l.kinds ?? [l.kind]).join(', ')} · ${l.files} files`),
@@ -1523,6 +1528,8 @@ async function adminView() {
     h('div', { class: 'row' }, h('button', { class: 'secondary', onclick: async () => { await api('/api/admin/scan', { method: 'POST' }); scanMsg.textContent = 'Scan requested…'; } }, 'Scan now'), scanMsg),
     h('div', { id: 'library-form' }, h('button', { onclick: () => libraryForm(null, scan.defaultIntervalMinutes) }, 'Add a library')),
     libraries.some(l => l.kinds.includes('Games')) ? [h('h2', {}, 'Games'), adminGamesSection()] : null,
+    h('h2', {}, 'Plugins'),
+    adminPluginsSection(loadState),
     h('h2', {}, 'Categories'),
     h('p', { class: 'muted' }, 'The categories made from lists (Make category on a list\'s page), as a spreadsheet file: export them to keep or edit, ' +
       'and import one to add to them or update them; a file of someone\'s lists (Lists, under Users) works too. A library\'s own tags aren\'t in it: ' +

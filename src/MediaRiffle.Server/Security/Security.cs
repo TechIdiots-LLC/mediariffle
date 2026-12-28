@@ -44,6 +44,22 @@ public static class SecurityMiddleware
             return;
         }
         h["Cross-Origin-Opener-Policy"] = "same-origin-allow-popups";
+        if (ctx.Request.Path.StartsWithSegments("/plugins"))
+        {
+            // A plugin's pages: its own style blocks, WebAssembly, and what it makes itself (blob:); still only this
+            // site's files, and no inline or evaluated script
+            h["Content-Security-Policy"] =
+                "default-src 'self'; " +
+                "script-src 'self' 'wasm-unsafe-eval'; " +
+                "style-src 'self' 'unsafe-inline'; " +
+                "img-src 'self' data: blob:; " +
+                "media-src 'self' blob:; " +
+                "connect-src 'self' blob:; " +
+                "worker-src 'self' blob:; " +
+                "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+            await next();
+            return;
+        }
         h["Content-Security-Policy"] =
             "default-src 'self'; " +
             "script-src 'self' https://www.gstatic.com; " +

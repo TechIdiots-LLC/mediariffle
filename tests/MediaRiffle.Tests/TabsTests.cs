@@ -13,6 +13,8 @@ public class TabsTests
         Assert.Empty(Tabs.For([]));
         Assert.Equal(["movies", "games"], Tabs.For([Lib(LibraryKind.Games), Lib(LibraryKind.Movies), Lib(LibraryKind.Music, enabled: false)]));
         Assert.Equal(["shows", "music"], Tabs.For([Lib(LibraryKind.Music), Lib(LibraryKind.Shows)]));
+        // A plugin that's a game needs no Games library
+        Assert.Equal(["music", "games"], Tabs.For([Lib(LibraryKind.Music)], hasGamePlugins: true));
     }
 
     [Fact]

@@ -186,6 +186,7 @@ builder.Services.AddSingleton<MediaRiffle.Server.Games.EmulatorFiles>();
 builder.Services.AddSingleton<MediaRiffle.Server.Games.GameArt>();
 builder.Services.AddSingleton<MediaRiffle.Server.Games.GameSaves>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<MediaRiffle.Server.Games.GameArt>());
+builder.Services.AddSingleton<MediaRiffle.Server.Plugins.PluginStore>();
 builder.Services.AddSingleton(_ => new DevicePairings(TimeProvider.System));
 
 var app = builder.Build();
@@ -254,6 +255,7 @@ app.MapMusicEndpoints();
 app.MapGameEndpoints();
 app.MapEmulatorEndpoints();
 app.MapGamePlayEndpoints();
+app.MapPluginEndpoints();
 app.MapMusicCastEndpoints();
 app.MapExternalPlayerEndpoints();
 app.MapPlaybackEndpoints();

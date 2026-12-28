@@ -43,10 +43,11 @@ public static class Tabs
         _ => null,
     };
 
-    /// <summary>The tabs with an enabled library behind them, in order (none while there are no libraries).</summary>
-    public static IReadOnlyList<string> For(IEnumerable<LibraryInfo> libraries)
+    /// <summary>The tabs with an enabled library behind them, in order (none while there are no libraries); Games also for a game that's a plugin.</summary>
+    public static IReadOnlyList<string> For(IEnumerable<LibraryInfo> libraries, bool hasGamePlugins = false)
     {
         var have = libraries.Where(l => l.Enabled).SelectMany(l => l.Kinds.Select(Of)).ToHashSet();
+        if (hasGamePlugins) have.Add(Games);
         return new[] { Shows, Movies, Music, Games }.Where(have.Contains).ToList();
     }
 }

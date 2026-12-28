@@ -13,7 +13,7 @@ public static class HomeLayout
         ["shows"] = ["lists", "favorites", "categories", "libraries", "continue", "added"],
         ["movies"] = ["lists", "favorites", "categories", "libraries", "continue", "added"],
         ["music"] = ["lists", "favorites", "categories", "libraries"],
-        ["games"] = ["continue", "lists", "favorites", "categories", "systems", "libraries"],
+        ["games"] = ["continue", "plugins", "lists", "favorites", "categories", "systems", "libraries"],
     };
 
     /// <summary>Every tab's sections to send a client: the stored layout where there is one, else the default.</summary>

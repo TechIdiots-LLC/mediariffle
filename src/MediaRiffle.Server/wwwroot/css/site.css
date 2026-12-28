@@ -227,6 +227,9 @@ button.chip-x:hover { color: var(--danger); }
 /* With box art, no grey square around it (boxes are wide, tall or square by system) */
 .art.game:has(img) { background: transparent; }
 .art.game:has(img) .system { display: none; }
+/* Admin → Plugins */
+.plugin-admin { margin-top: 16px; border-top: 1px solid var(--border); }
+.plugin-pick { white-space: nowrap; }
 /* A system no browser emulator plays: listed, dimmed */
 .chip.off { opacity: .6; }
 .game-page { display: grid; grid-template-columns: minmax(160px, 280px) 1fr; gap: 24px; align-items: start; }

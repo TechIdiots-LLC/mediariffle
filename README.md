@@ -29,6 +29,7 @@ ffserver was removed from FFmpeg in 2018 and the player used Flash.
 - Chromecast (Default Media Receiver)
 - Games: ROM folders listed by system and played in the browser with a controller or touch, by EmulatorJS, which an
   admin adds (it isn't shipped); see [docs/games.md](docs/games.md)
+- Plugins: zips an admin adds, such as a browser game with a tile on the Games tab; see [docs/plugins.md](docs/plugins.md)
 - TV and console apps sign in with a code (Profile → Linked devices); see [docs/devices.md](docs/devices.md)
 - Accounts by invitation only; admins and viewers
 

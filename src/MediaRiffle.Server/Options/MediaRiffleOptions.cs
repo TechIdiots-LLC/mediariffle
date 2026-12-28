@@ -181,5 +181,7 @@ public sealed class MediaRiffleOptions
     public string EmulatorDirectory => System.IO.Path.Combine(ResolvedDataDirectory, "emulatorjs");
     /// <summary>Users' game saves and save states, a folder each.</summary>
     public string GameSaveDirectory => System.IO.Path.Combine(ResolvedDataDirectory, "gamesaves");
+    /// <summary>Plugins an admin added, and the files added for them (Admin → Plugins).</summary>
+    public string PluginDirectory => System.IO.Path.Combine(ResolvedDataDirectory, "plugins");
     public string DatabasePath => System.IO.Path.Combine(ResolvedDataDirectory, "mediariffle.db");
 }
