@@ -680,14 +680,16 @@ async function logout() {
 
 // An episode opened by itself: it and the rest of its show after it, in order, as Play all (stopping after the last)
 function playFrom(showId, showTitle, fileId) {
-  startQueue({ show: showId }, false, showTitle, fileId).catch(() => { clearQueue(); location.hash = `#/play/${fileId}`; });
+  startQueue({ show: showId }, '', showTitle, fileId).catch(() => { clearQueue(); location.hash = `#/play/${fileId}`; });
 }
 
 function playButtons(what, label, disabled = false) {
-  const go = shuffle => startQueue(what, shuffle, label).catch(e => alert(e.message));
+  const go = order => startQueue(what, order, label).catch(e => alert(e.message));
   return h('span', { class: 'row' },
-    h('button', { onclick: () => go(false), disabled }, '▶ Play all'),
-    h('button', { class: 'secondary', onclick: () => go(true), disabled }, '🔀 Shuffle'));
+    h('button', { onclick: () => go(''), disabled }, '▶ Play all'),
+    h('button', { class: 'secondary', onclick: () => go('shuffle'), disabled }, '🔀 Shuffle'),
+    h('button', { class: 'secondary', disabled, onclick: () => go('smart'),
+      title: 'More of what you play through, less of what you skip, and what you haven\'t played lately or at all first' }, '🎯 Smart shuffle'));
 }
 
 // An IMDb title search (the library has no IMDb ids), with the year when there is one
@@ -1022,7 +1024,7 @@ function trackFavorite(t) {
 async function albumView(id) {
   const a = await api(`/api/albums/${id}`);
   // A track starts the album from there, in the player bar
-  const pick = t => startQueue({ album: id }, false, a.title, t.id).catch(e => alert(e.message));
+  const pick = t => startQueue({ album: id }, '', a.title, t.id).catch(e => alert(e.message));
   let stop = () => { };
   onLeave(() => stop());
   const draw = () => {
@@ -1099,7 +1101,7 @@ async function listView(tag, tab) {
     } catch (e) { alert(e.message); }
   };
   const tracks = trackRows({ tracks: t.tracks.map((x, i) => ({ ...x, track: i + 1, artist: [x.artist, x.album].filter(Boolean).join(' · ') })) },
-    x => startQueue(inTab({ list: t.tag }, tab), false, t.tag, x.id).catch(e => alert(e.message)),
+    x => startQueue(inTab({ list: t.tag }, tab), '', t.tag, x.id).catch(e => alert(e.message)),
     x => h('button', { class: 'chip-x', title: `Take out of ${t.tag}`, onclick: () => remove(x) }, '×'));
   onLeave(tracks.cleanup);
   const playable = t.shows.length || t.movies.length || t.artists.length || t.albums.length || t.tracks.length;

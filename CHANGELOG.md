@@ -2,6 +2,10 @@
 
 ## master
 ### ✨ Features and improvements
+- **Smart shuffle**: beside Play all and Shuffle everywhere, a shuffle that goes by what you've played, as in Media
+  Library Manager: more of what you play through, less of what you skip, what you haven't played lately (or ever)
+  first, and songs by one artist kept apart. Songs you've played show your rating, a percentage worked out from the
+  same history, on album pages and lists; it's yours alone, and a favorite rates higher.
 - _...Add new stuff here..._
 
 ### 🐞 Bug fixes

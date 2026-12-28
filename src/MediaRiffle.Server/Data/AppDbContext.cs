@@ -14,6 +14,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<Artist> Artists => Set<Artist>();
     public DbSet<Album> Albums => Set<Album>();
     public DbSet<PlaybackProgress> Progress => Set<PlaybackProgress>();
+    public DbSet<TrackStats> TrackStats => Set<TrackStats>();
     public DbSet<UserTag> UserTags => Set<UserTag>();
     public DbSet<HiddenItem> Hidden => Set<HiddenItem>();
     public DbSet<MediaRequest> Requests => Set<MediaRequest>();
@@ -81,6 +82,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
 
         b.Entity<PlaybackProgress>().HasKey(p => new { p.UserId, p.MediaFileId });
         b.Entity<PlaybackProgress>().HasIndex(p => new { p.UserId, p.UpdatedUtc });
+
+        b.Entity<TrackStats>().HasKey(s => new { s.UserId, s.MediaFileId });
+        b.Entity<TrackStats>().HasIndex(s => s.MediaFileId);
+        b.Entity<TrackStats>().HasOne<AppUser>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+        b.Entity<TrackStats>().HasOne<MediaFile>().WithMany().HasForeignKey(s => s.MediaFileId).OnDelete(DeleteBehavior.Cascade);
 
         // A user's lists go with the user, and an entry with what it tags (a rescan keeps those while their files stay)
         b.Entity<UserTag>().Property(t => t.Tag).HasMaxLength(UserTag.MaxLength).UseCollation("NOCASE");

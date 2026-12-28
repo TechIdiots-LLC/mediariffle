@@ -93,8 +93,9 @@ public static class LibraryEndpoints
         // What to play in a row: a category, one of the user's lists, a library, a show, an album or an artist, in order or shuffled.
         // Episodes in season order, movies part by part; shuffled, every episode and movie part is mixed together.
         // What the user hid (a show, a movie or an episode) is left out.
+        // `smart` shuffles by what the user plays and skips (see SmartShuffle).
         // `tab` (videos, music) plays only that tab's part of a category or list.
-        g.MapGet("/queue", async (string? tag, string? list, int? library, int? show, int? album, int? artist, bool? shuffle, string? tab,
+        g.MapGet("/queue", async (string? tag, string? list, int? library, int? show, int? album, int? artist, bool? shuffle, bool? smart, string? tab,
             ClaimsPrincipal me, UserManager<AppUser> users, LibraryCatalog catalog, AppDbContext db) =>
         {
             var enabled = catalog.Enabled.Select(l => l.Id).ToHashSet();
@@ -123,7 +124,8 @@ public static class LibraryEndpoints
             }
             else return Results.BadRequest(new { error = "Say what to play: a tag, a list, a library, a show, an album or an artist." });
 
-            var rows = await q.Where(f => enabled.Contains(f.LibraryId))
+            q = q.Where(f => enabled.Contains(f.LibraryId));
+            var rows = await q
                 .Select(f => new
                 {
                     f.Id, f.Title, f.EpisodeNumber, f.PartNumber, f.RelativePath, f.Kind, f.TrackArtist, f.DiscNumber, f.TrackNumber,
@@ -139,7 +141,10 @@ public static class LibraryEndpoints
                 .ToListAsync();
             // In order: shows and movies by title, episodes in season order; music by artist, their albums oldest
             // first, then disc and track
-            var ordered = shuffle == true
+            var history = smart == true ? await PlayHistoryEndpoints.ForAsync(db, userId, q) : [];
+            var ordered = smart == true
+                ? SmartShuffle.Order(rows, r => history.GetValueOrDefault(r.Id), r => r.Show ?? r.TrackArtist ?? r.AlbumArtist, DateTime.UtcNow)
+                : shuffle == true
                 ? rows.OrderBy(_ => Random.Shared.Next()).ToList()
                 : playlist is not null && rows.Count > 0 && rows.All(r => playlist.ContainsKey(r.Id))
                 ? rows.OrderBy(r => playlist[r.Id]).ToList()

@@ -256,6 +256,7 @@ app.MapGameEndpoints();
 app.MapEmulatorEndpoints();
 app.MapGamePlayEndpoints();
 app.MapPluginEndpoints();
+app.MapPlayHistoryEndpoints();
 app.MapMusicCastEndpoints();
 app.MapExternalPlayerEndpoints();
 app.MapPlaybackEndpoints();

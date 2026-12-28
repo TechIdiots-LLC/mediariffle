@@ -377,6 +377,23 @@ public sealed class PlaybackProgress
     public DateTime UpdatedUtc { get; set; }
 }
 
+/// <summary>
+/// How a user has played one song: what its rating and Smart shuffle go by (see Library.SmartShuffle). Goes with the
+/// user, and with the file.
+/// </summary>
+public sealed class TrackStats
+{
+    public string UserId { get; set; } = string.Empty;
+    public int MediaFileId { get; set; }
+    /// <summary>Times it played to (nearly) the end.</summary>
+    public int Plays { get; set; }
+    /// <summary>Times the user went on to the next one before that.</summary>
+    public int Skips { get; set; }
+    /// <summary>How much of it was played each of those times (0-1), added up.</summary>
+    public double CompletionSum { get; set; }
+    public DateTime LastPlayedUtc { get; set; }
+}
+
 public enum RequestKind { Movie, Show, Music, Other }
 
 /// <summary>

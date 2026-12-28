@@ -74,6 +74,7 @@ No cookie and no antiforgery token are needed (or used: a request with a token i
 | `GET /api/images/show/{id}`, `/movie/{id}`, `/file/{id}`, `/album/{id}`, `/artist/{id}` | Pictures |
 | `GET /api/artists/{id}`, `/api/albums/{id}`, `/api/tracks/{id}`, `/api/tracks/{id}/audio` | Music |
 | `POST /api/play`, `DELETE /api/play/{sessionId}`, `POST /api/progress` | Playing, and saving where it stopped |
+| `POST /api/played` | A song ended or was left: `{ "fileId", "position", "skipped" }`, for the user's ratings and Smart shuffle (`/api/queue?…&smart=true`) |
 
 ## Playing
 

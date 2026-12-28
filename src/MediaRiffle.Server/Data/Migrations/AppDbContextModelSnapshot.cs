@@ -779,6 +779,33 @@ namespace MediaRiffle.Server.Data.Migrations
                     b.ToTable("Shows");
                 });
 
+            modelBuilder.Entity("MediaRiffle.Server.Data.TrackStats", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MediaFileId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("CompletionSum")
+                        .HasColumnType("REAL");
+
+                    b.Property<DateTime>("LastPlayedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Plays")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Skips")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("UserId", "MediaFileId");
+
+                    b.HasIndex("MediaFileId");
+
+                    b.ToTable("TrackStats");
+                });
+
             modelBuilder.Entity("MediaRiffle.Server.Data.UserTag", b =>
                 {
                     b.Property<int>("Id")
@@ -1178,6 +1205,21 @@ namespace MediaRiffle.Server.Data.Migrations
                     b.HasOne("MediaRiffle.Server.Data.MediaLibrary", null)
                         .WithMany()
                         .HasForeignKey("LibraryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MediaRiffle.Server.Data.TrackStats", b =>
+                {
+                    b.HasOne("MediaRiffle.Server.Data.MediaFile", null)
+                        .WithMany()
+                        .HasForeignKey("MediaFileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MediaRiffle.Server.Data.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

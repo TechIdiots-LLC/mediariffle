@@ -23,17 +23,19 @@ export function clearQueue() { saveQueue(null); }
 // Where an item of the queue plays: music in the player bar (by way of #/listen), video in the video player
 export const pageFor = item => `#/${item.audio ? 'listen' : 'play'}/${item.id}`;
 
+const ORDER_NAMES = { shuffle: 'Shuffle: ', smart: 'Smart shuffle: ' };
+
 // `what`: { tag } | { list } | { library } | { show } | { album } | { artist }. `startId` starts at that item instead
 // of the first (a track picked on an album page, an episode on a show's page, with the rest after it). One that
-// isn't in the queue (hidden) plays by itself.
-export async function startQueue(what, shuffle, label, startId = null) {
-  const params = new URLSearchParams({ ...what, shuffle: String(!!shuffle) });
+// isn't in the queue (hidden) plays by itself. `order`: '' (in order), 'shuffle' or 'smart'.
+export async function startQueue(what, order, label, startId = null) {
+  const params = new URLSearchParams(order ? { ...what, [order]: 'true' } : what);
   const items = await api(`/api/queue?${params}`);
   const found = items.findIndex(x => x.id === startId);
   if (startId !== null && found < 0) { clearQueue(); location.hash = `#/play/${startId}`; return; }
   if (!items.length) throw new Error('Nothing to play here yet.');
   const index = Math.max(0, found);
-  saveQueue({ label: (shuffle ? 'Shuffle: ' : '') + label, items, index });
+  saveQueue({ label: (ORDER_NAMES[order] ?? '') + label, items, index });
   if (items[index].audio && audioHandler) audioHandler(index);
   else location.hash = pageFor(items[index]);
 }

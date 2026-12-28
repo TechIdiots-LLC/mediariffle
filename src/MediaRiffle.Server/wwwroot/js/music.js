@@ -29,7 +29,9 @@ class MusicPlayer {
     this.castReady = false;   // the Cast button can show (Chrome or Edge, on HTTPS)
     this.casting = false;     // the music is on a Chromecast; this page follows and controls it
     this.remoteTime = 0;      // where the Chromecast is, to carry on from here when casting stops
-    this.audio.addEventListener('ended', () => this.next());
+    this.reported = false;    // the server has been told how this play of the track went
+    this.castHeard = 0;       // how far the Chromecast got into the track
+    this.audio.addEventListener('ended', () => { this.report(); this.next(true); });
     this.audio.addEventListener('play', () => this.emit('state'));
     this.audio.addEventListener('pause', () => this.emit('state'));
     this.audio.addEventListener('playing', () => { this.error = ''; this.emit('state'); });
@@ -74,6 +76,7 @@ class MusicPlayer {
       controller.addEventListener(E.CURRENT_TIME_CHANGED, () => {
         if (!this.casting) return;
         this.remoteTime = player.currentTime;
+        this.castHeard = Math.max(this.castHeard, player.currentTime);
         this.emit('time');
       });
       controller.addEventListener(E.IS_PAUSED_CHANGED, () => { if (this.casting) this.emit('state'); });
@@ -91,6 +94,9 @@ class MusicPlayer {
     const item = q?.items[index];
     if (!item) return;
     if (!item.audio) { this.close(); location.hash = pageFor(item); return; }
+    if (this.track && this.track.id !== item.id) this.report();
+    this.reported = false;
+    this.castHeard = 0;
     q.index = index;
     q.position = at;
     saveQueue(q);
@@ -144,11 +150,21 @@ class MusicPlayer {
     else this.audio.currentTime = seconds;
   }
 
-  next() {
+  /** The next one: the user's choice (this one is skipped), or because this one `ended`. */
+  next(ended = false) {
     const q = getQueue();
+    if (!ended) this.report(true);
     if (this.casting && castStep(true)) return;
     if (q && q.index + 1 < q.items.length) this.playIndex(q.index + 1);
-    else if (!this.casting) { this.audio.currentTime = 0; this.audio.pause(); }   // the end of the queue
+    else if (!this.casting) { this.audio.currentTime = 0; this.audio.pause(); this.reported = false; }   // the end of the queue
+  }
+
+  /** Tells the server how far this play of the track got, once: its rating and Smart shuffle go by it. */
+  report(skipped = false) {
+    if (!this.track || this.reported || this.error) return;
+    this.reported = true;
+    const position = this.casting ? Math.max(this.castHeard, this.remoteTime) : this.audio.currentTime;
+    api('/api/played', { method: 'POST', keepalive: true, body: { fileId: this.track.id, position, skipped } }).catch(() => { });
   }
 
   previous() {
@@ -162,6 +178,7 @@ class MusicPlayer {
   close(forget = false) {
     if (!this.track) return;
     this.savePosition();
+    this.report();
     if (this.casting) {
       // The Chromecast stops the music (a video starting replaces it anyway); the Cast session stays
       try { remotePlayer().controller.stop(); } catch { }
@@ -245,6 +262,11 @@ class MusicPlayer {
     const q = getQueue();
     const i = q?.items.findIndex(x => x.id === id) ?? -1;
     if (i < 0) return;
+    // The times it sends may already be the new track's: how far the old one got is in castHeard
+    this.remoteTime = 0;
+    this.report();
+    this.reported = false;
+    this.castHeard = 0;
     q.index = i;
     q.position = 0;
     saveQueue(q);
@@ -259,6 +281,7 @@ class MusicPlayer {
     this.emit('state');
     const media = castSession()?.getMediaSession();
     if (remotePlayer().player.playerState !== chrome.cast.media.PlayerState.IDLE || media?.idleReason !== chrome.cast.media.IdleReason.FINISHED) return;
+    this.report();
     const q = getQueue();
     if (q && this.track?.id === q.items[q.index]?.id && q.index + 1 < q.items.length) this.castFrom(q.index + 1);
   }
@@ -387,6 +410,7 @@ export function trackRows(album, onPick, extra = () => null) {
       h('a', { class: 'track-main', href: `#/listen/${t.id}`, onclick: e => { e.preventDefault(); if (!off) onPick(t); } },
         h('span', { class: 'num muted' }, t.track ?? ''),
         h('span', { class: 'title' }, t.title, t.artist ? h('span', { class: 'muted' }, ` · ${t.artist}`) : null),
+        t.rating != null ? h('span', { class: 'rating muted', title: 'Your rating: how much of it you usually play before going on, more for a favorite' }, `${t.rating}%`) : h('span'),
         h('span', { class: 'muted' }, !t.playable ? 'can\'t be read' : t.hidden || t.off ? 'Hidden' : formatTime(t.duration))),
       extra(t));
     return [head, row];

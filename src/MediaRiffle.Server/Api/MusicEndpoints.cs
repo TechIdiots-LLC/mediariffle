@@ -49,6 +49,7 @@ public static class MusicEndpoints
             var ids = tracks.Select(t => t.Id).ToList();
             var favorites = (await db.UserTags.Where(x => x.UserId == userId && x.Tag == UserTag.Favorites && x.MediaFileId != null && ids.Contains(x.MediaFileId.Value))
                 .Select(x => x.MediaFileId!.Value).ToListAsync()).ToHashSet();
+            var history = await PlayHistoryEndpoints.ForAsync(db, userId, db.MediaFiles.Where(f => f.AlbumId == id));
             var discs = tracks.Select(t => t.DiscNumber ?? 1).Distinct().Count();
             return Results.Ok(new
             {
@@ -67,6 +68,7 @@ public static class MusicEndpoints
                     playable = t.ProbeError is null && !string.IsNullOrEmpty(t.ProbeJson),
                     hidden = hiddenTracks.Contains(t.Id),
                     favorite = favorites.Contains(t.Id),
+                    rating = SmartShuffle.Rating(history.GetValueOrDefault(t.Id)),
                 }),
             });
         });
@@ -192,6 +194,7 @@ public static class MusicEndpoints
     internal static async Task<List<object>> TrackRows(AppDbContext db, string userId, IQueryable<MediaFile> files)
     {
         var mine = HiddenEndpoints.NotHidden(db, userId, db.MediaFiles);
+        var history = await PlayHistoryEndpoints.ForAsync(db, userId, files);
         return (await files
             .Select(f => new
             {
@@ -202,7 +205,7 @@ public static class MusicEndpoints
                 hidden = !mine.Any(x => x.Id == f.Id),
             })
             .ToListAsync())
-            .Select(t => (object)new { t.Id, t.Title, t.duration, t.artist, t.album, t.AlbumId, t.playable, t.hidden, image = t.AlbumId is { } a ? AlbumImage(a) : null })
+            .Select(t => (object)new { t.Id, t.Title, t.duration, t.artist, t.album, t.AlbumId, t.playable, t.hidden, rating = SmartShuffle.Rating(history.GetValueOrDefault(t.Id)), image = t.AlbumId is { } a ? AlbumImage(a) : null })
             .ToList();
     }
 

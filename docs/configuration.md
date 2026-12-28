@@ -148,11 +148,24 @@ before anything is saved. A new library, or a changed folder, is scanned straigh
 Tags work as in Media Library Manager: a comma-separated list on each library (`Cartoons, Kids`), applying to
 everything in it. Every tag becomes a **category** on the home page, gathering the shows and movies of all the
 libraries carrying it, with **Play all** (show by show, in season and episode order) and **Shuffle** (every episode and
-movie mixed together). Libraries and shows have the same two buttons. A playing queue moves on to the next item by
+movie mixed together), or **Smart shuffle** (below). Libraries and shows have the same buttons. A playing queue moves on to the next item by
 itself, with a few seconds to cancel.
 
 Disabling a library hides it without forgetting it; removing it forgets what was scanned (the files themselves are
 never touched) and everyone's place in it.
+
+### Smart shuffle and ratings
+
+**Smart shuffle** goes by each user's own history:
+
+- What they play through comes up more, what they skip comes up less, and a favorite counts for more.
+- What they've just played is held back, half of the way back after 14 days and nearly all of it after two months.
+- What they've never played comes up first.
+- Songs by the same artist, and episodes of the same show, are kept apart.
+
+A song played to 85% counts as played through. Skipping it (Next) counts by how far it got, unless it's in the first 3
+seconds. Closing the player or picking something else doesn't count against a song. Songs with a history show the
+result as a **rating** (0-100%) on album pages and lists. Videos go by where the user stopped watching.
 
 ## Quality
 
@@ -299,7 +312,7 @@ Release tags (`1080p`, `x264`, `BluRay`, …) are dropped from titles.
 ## Music
 
 A library of kind **Music** holds songs: MP3, AAC/M4A, FLAC, Ogg/Opus, WAV, WMA, ALAC, AIFF, APE, WavPack. It's browsed
-by artist, then album, then track; **Play all** and **Shuffle** work on a library, an artist, an album or a category,
+by artist, then album, then track; **Play all**, **Shuffle** and **Smart shuffle** work on a library, an artist, an album or a category,
 and picking a track plays its album from there. Music plays in a bar at the bottom of the page and carries on while
 you browse; the bar's cover or title opens **Now playing**, with the queue to jump around in. Music isn't in Continue
 watching.
