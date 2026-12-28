@@ -23,12 +23,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<Game> Games => Set<Game>();
     public DbSet<GameControls> GameControls => Set<GameControls>();
     public DbSet<GamePlay> GamePlays => Set<GamePlay>();
+    public DbSet<ServerSetting> ServerSettings => Set<ServerSetting>();
     public DbSet<GameSaveState> GameStates => Set<GameSaveState>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b);
 
+        b.Entity<ServerSetting>().HasKey(s => s.Key);
         b.Entity<Invite>().HasIndex(i => i.TokenHash).IsUnique();
 
         // A user's linked devices go with the user

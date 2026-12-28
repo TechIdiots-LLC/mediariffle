@@ -754,6 +754,20 @@ namespace MediaRiffle.Server.Data.Migrations
                     b.ToTable("Seasons");
                 });
 
+            modelBuilder.Entity("MediaRiffle.Server.Data.ServerSetting", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("ServerSettings");
+                });
+
             modelBuilder.Entity("MediaRiffle.Server.Data.Show", b =>
                 {
                     b.Property<int>("Id")

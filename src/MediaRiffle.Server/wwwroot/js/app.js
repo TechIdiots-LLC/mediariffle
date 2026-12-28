@@ -8,6 +8,7 @@ import { avatarEl, BUILT_IN, photoToJpeg } from './avatar.js';
 import { adminGate, mfaSettings, askCheck } from './mfa.js';
 import { requestsView } from './requests.js';
 import { adminPluginsSection, pluginTiles } from './plugins.js';
+import { adminAiSection } from './ai-settings.js';
 import { gameTiles, gameView, systemView, adminGamesSection, continueTiles } from './games.js';
 
 const view = document.getElementById('view');
@@ -1532,6 +1533,8 @@ async function adminView() {
     libraries.some(l => l.kinds.includes('Games')) ? [h('h2', {}, 'Games'), adminGamesSection()] : null,
     h('h2', {}, 'Plugins'),
     adminPluginsSection(loadState),
+    h('h2', {}, 'AI'),
+    adminAiSection(loadState),
     h('h2', {}, 'Categories'),
     h('p', { class: 'muted' }, 'The categories made from lists (Make category on a list\'s page), as a spreadsheet file: export them to keep or edit, ' +
       'and import one to add to them or update them; a file of someone\'s lists (Lists, under Users) works too. A library\'s own tags aren\'t in it: ' +

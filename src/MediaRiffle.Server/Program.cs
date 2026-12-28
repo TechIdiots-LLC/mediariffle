@@ -3,6 +3,7 @@ using System.Threading.RateLimiting;
 using MediaRiffle.Server.Api;
 using MediaRiffle.Server.Data;
 using MediaRiffle.Server.Library;
+using MediaRiffle.Server.Llm;
 using MediaRiffle.Server.Media;
 using MediaRiffle.Server.Options;
 using MediaRiffle.Server.Security;
@@ -187,6 +188,8 @@ builder.Services.AddSingleton<MediaRiffle.Server.Games.GameArt>();
 builder.Services.AddSingleton<MediaRiffle.Server.Games.GameSaves>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<MediaRiffle.Server.Games.GameArt>());
 builder.Services.AddSingleton<MediaRiffle.Server.Plugins.PluginStore>();
+builder.Services.AddSingleton<LlmSettingsStore>();
+builder.Services.AddSingleton(_ => new LlmClient());
 builder.Services.AddSingleton(_ => new DevicePairings(TimeProvider.System));
 
 var app = builder.Build();
@@ -204,6 +207,7 @@ using (var scope = app.Services.CreateScope())
     var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
     if (!await roles.RoleExistsAsync(Roles.Admin)) await roles.CreateAsync(new IdentityRole(Roles.Admin));
     await scope.ServiceProvider.GetRequiredService<LibraryCatalog>().InitializeAsync();
+    await scope.ServiceProvider.GetRequiredService<LlmSettingsStore>().InitializeAsync();
     scope.ServiceProvider.GetRequiredService<ImageService>().RemoveOldFrames();
 }
 
@@ -256,6 +260,7 @@ app.MapGameEndpoints();
 app.MapEmulatorEndpoints();
 app.MapGamePlayEndpoints();
 app.MapPluginEndpoints();
+app.MapLlmEndpoints();
 app.MapPlayHistoryEndpoints();
 app.MapMusicCastEndpoints();
 app.MapExternalPlayerEndpoints();

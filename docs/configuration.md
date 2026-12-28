@@ -283,6 +283,10 @@ the data folder's `subtitles/` up to `SubtitleCacheGB`. A file not done yet gets
 turned on; a PGS track meanwhile shows five minutes at a time from where you are (read straight from that point, in
 seconds), until the whole track is ready.
 
+## AI
+
+Admin → AI sets a language model server MediaRiffle may ask; see [ai.md](ai.md).
+
 ## Library layout
 
 ```

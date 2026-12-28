@@ -6,6 +6,9 @@
   Library Manager: more of what you play through, less of what you skip, what you haven't played lately (or ever)
   first, and songs by one artist kept apart. Songs you've played show your rating, a percentage worked out from the
   same history, on album pages and lists; it's yours alone, and a favorite rates higher.
+- **AI server settings**: Admin → AI sets the language model MediaRiffle may ask: an Ollama or OpenAI-style server
+  with its model, key, thinking, context and time limit, a backup server for when the first can't answer, and a test.
+  Off until an admin sets it up.
 - _...Add new stuff here..._
 
 ### 🐞 Bug fixes

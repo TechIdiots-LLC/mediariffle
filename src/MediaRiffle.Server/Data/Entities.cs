@@ -420,6 +420,13 @@ public sealed class MediaRequest
     public DateTime? DoneUtc { get; set; }
 }
 
+/// <summary>A setting an admin changes in the browser, by name, as JSON.</summary>
+public sealed class ServerSetting
+{
+    public string Key { get; set; } = string.Empty;
+    public string Value { get; set; } = string.Empty;
+}
+
 /// <summary>Something a list or category holds: exactly one of these ids is set.</summary>
 public interface ITagged
 {
