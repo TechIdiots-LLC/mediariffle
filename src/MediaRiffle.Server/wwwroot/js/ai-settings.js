@@ -56,7 +56,7 @@ export function adminAiSection(onChange) {
           box.inert = true;
           say('Asking the model…');
           const results = await api('/api/admin/llm/test', { method: 'POST' });
-          say(results.map(r => `${r.ok ? '✓' : '✗'} ${r.url}: ${r.message}`).join('\n'), results.every(r => r.ok) ? 'ok lines' : 'error lines');
+          mount(box.querySelector('[role=status]'), results.map(r => h('p', { class: r.ok ? 'ok' : 'error' }, `${r.ok ? '✓' : '✗'} ${r.message.startsWith(r.url) ? '' : `${r.url}: `}${r.message}`)));
         }) }, 'Save and test')),
       note);
     return say;

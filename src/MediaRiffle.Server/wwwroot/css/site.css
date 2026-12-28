@@ -442,5 +442,3 @@ table.requests .notes { white-space: pre-wrap; font-size: .9em; }
 
 /* Link a device: the code a TV shows, easy to compare letter by letter */
 .link-code { font-size: 20px; letter-spacing: 3px; text-transform: uppercase; font-family: ui-monospace, Consolas, monospace; }
-/* Several results, a line each (Admin → AI, Save and test) */
-.lines { white-space: pre-line; }
