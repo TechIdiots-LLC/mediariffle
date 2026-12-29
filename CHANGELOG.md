@@ -2,6 +2,13 @@
 
 ## master
 ### ✨ Features and improvements
+- _...Add new stuff here..._
+
+### 🐞 Bug fixes
+- _...Add new stuff here..._
+
+## 0.24.0
+### ✨ Features and improvements
 - **Smart shuffle**: beside Play all and Shuffle everywhere, a shuffle that goes by what you've played, as in Media
   Library Manager: more of what you play through, less of what you skip, what you haven't played lately (or ever)
   first, and songs by one artist kept apart. Songs you've played show your rating, a percentage worked out from the
@@ -12,10 +19,8 @@
 - **AI playlists**: with a model set up under Admin → AI, the Music tab (and a list, category, library or artist)
   offers ✨ AI playlist: say what you'd like to hear and how many songs, and the model picks them from your own music,
   going by genre, year and your ratings. Play the result, or save it as a list. docs/ai.md says how it chooses.
-- _...Add new stuff here..._
 
 ### 🐞 Bug fixes
-- _...Add new stuff here..._
 
 ## 0.23.0
 ### ✨ Features and improvements
