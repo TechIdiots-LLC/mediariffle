@@ -2,6 +2,9 @@
 
 ## master
 ### ✨ Features and improvements
+- **Suggested**: a row on the Shows and Movies tabs, beside Continue watching, of what you could watch next: what's
+  new, then what you haven't watched, then what you haven't seen for longest. It changes daily, leaves out what you've
+  hidden, and Customize moves or hides it.
 - _...Add new stuff here..._
 
 ### 🐞 Bug fixes

@@ -286,6 +286,10 @@ public static class LibraryEndpoints
                 : Results.Ok(new { shows = await AddedShows(db, userId, enabled) });
         });
 
+        // What to watch next (see Suggestions): `tab` shows (the default) or movies
+        g.MapGet("/suggested", async (string? tab, ClaimsPrincipal me, UserManager<AppUser> users, LibraryCatalog catalog, AppDbContext db) =>
+            await Suggestions.ForAsync(db, users.GetUserId(me)!, tab == Tabs.Movies, catalog.Enabled.Select(l => l.Id).ToHashSet(), DateTime.UtcNow));
+
         g.MapGet("/images/file/{id:int}", async (int id, AppDbContext db, LibraryFiles files, ImageService images, HttpContext ctx) =>
         {
             var f = await db.MediaFiles.FirstOrDefaultAsync(x => x.Id == id);

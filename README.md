@@ -28,7 +28,7 @@ ffserver was removed from FFmpeg in 2018 and the player used Flash.
   Original, 1080p, 720p, 480p, 360p; x265 sent as it is to devices that decode HEVC; per-user quality caps
 - Audio track choice; subtitles from the file or side-car `.srt`/`.vtt`/`.ass` files, shown as WebVTT
 - Pictures: `poster.jpg`/`folder.jpg` beside the media when present, otherwise a frame from the video
-- Continue watching, next episode
+- Continue watching, next episode; suggestions of what's new, unwatched or not seen for long
 - Chromecast (Default Media Receiver)
 - Games: ROM folders listed by system and played in the browser with a controller or touch, by EmulatorJS, which an
   admin adds (it isn't shipped); see [docs/games.md](docs/games.md)
