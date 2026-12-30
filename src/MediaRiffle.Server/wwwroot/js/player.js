@@ -152,7 +152,13 @@ export class Player {
     // Safari sees a receiver; while the video plays there, it's H.264 (not every receiver decodes HEVC)
     this.airplayCapable = !!window.WebKitPlaybackTargetAvailabilityEvent;
     this.video = this.newVideo();
-    this.status = h('div', { class: 'spinner' }, 'Starting…');
+    // Starting…, Loading… and so on, in the controls; what went wrong, over the picture. See showStatus
+    this.status = h('span', { class: 'muted play-status' });
+    this.problemEl = h('div', { class: 'problem', role: 'alert' });
+    this.problem = '';
+    this.stopped = false;
+    this.lastAt = -1;
+    this.movedAt = performance.now();
     // Previous/next: the play queue's, or the show's episode order (setNavigation); stop ends the stream
     this.nav = { previous: details.previous ?? null, next: details.next ?? null };
     const btn = (label, title, onclick) => h('button', { class: 'secondary icon', title, 'aria-label': title, onclick }, label);
@@ -206,6 +212,7 @@ export class Player {
     this.onKey = e => this.key(e);
     addEventListener('keydown', this.onKey);
     this.setupMediaSession();
+    this.statusTimer = setInterval(() => this.showStatus(), 250);
     this.monitor = setInterval(() => { this.checkQuality(); this.keepAlive(); this.checkPgs(); }, 2000);
     this.lastAlive = 0;
     this.playingLevel = null;   // the adaptive stream's level playing now: { id, label }
@@ -231,7 +238,7 @@ export class Player {
       onpointerdown: e => { this.pointerType = e.pointerType; this.revealing = this.root.classList.contains('idle'); this.wake(); } },
       h('div', { class: 'player', onclick: () => { if (this.revealing) { this.revealing = false; return; } this.togglePlay(); },
         ondblclick: () => this.fullscreen() },
-        this.video, this.status, this.flashEl = h('div', { class: 'flash', 'aria-live': 'polite' })),
+        this.video, this.problemEl, this.flashEl = h('div', { class: 'flash', 'aria-live': 'polite' })),
       this.controls = h('div', { class: 'controls' },
         this.seekBar,
         // In groups, so a narrow screen wraps them whole: playing, time and sound; the picture's settings; screens
@@ -248,6 +255,7 @@ export class Player {
             this.airplayBtn,
             h('button', { class: 'secondary', title: 'Full screen (F)', onclick: () => this.fullscreen() }, '⛶ Full screen'),
             this.hideControlsBtn),
+          this.status,   // in place of the info while it says something
           this.info,
           this.next)),
       // Other ways to watch, under the controls (not in full screen)
@@ -334,7 +342,8 @@ export class Player {
   }
 
   async start(startAt = null, { autoplay = true } = {}) {
-    this.status.textContent = 'Starting…';
+    this.stopped = false;
+    this.problem = '';
     if (!this.quality) this.quality = await this.autoStart();
     if (this.destroyed) return;
     const s = await this.requestStream(startAt);
@@ -363,6 +372,7 @@ export class Player {
   // The stream that's playing now, and everything measured about the one before forgotten
   useSession(s) {
     this.session = s;
+    this.problem = '';
     this.stale = false;
     this.quality = s.quality;   // the server may have lowered it to the user's cap
     this.playingLevel = null;
@@ -571,6 +581,27 @@ export class Player {
 
   // ── Playback ─────────────────────────────────────────────────────────────
 
+  // Four times a second: what the controls (and, for a problem, the picture) say, worked out from whether the video is
+  // moving. Browser events don't come in pairs, and text that waited for one to go away stayed over a playing video.
+  showStatus() {
+    const v = this.video, now = performance.now();
+    if (v.currentTime !== this.lastAt) { this.lastAt = v.currentTime; this.movedAt = now; }
+    const still = now - this.movedAt > 600;
+    // Finished: the browser says so, or the file ran out just before the length it said (onEnded)
+    const over = v.ended || (!!this.session && this.endedFor === this.session.sessionId && this.nearEnd());
+    let text = '';
+    if (this.stopped) text = 'Stopped';
+    else if (v.webkitCurrentPlaybackTargetIsWireless) text = 'Playing on the AirPlay device';
+    else if (still && !this.problem) {
+      if (!this.session) text = 'Starting…';
+      else if (v.paused ? v.seeking : !over) text = this.playingSince ? 'Loading…' : 'Starting…';
+    }
+    // A stream that failed plays on for as long as it had loaded: the problem shows once that's used up
+    const problem = still ? this.problem : '';
+    if (this.status.textContent !== text) this.status.textContent = text;
+    if (this.problemEl.textContent !== problem) this.problemEl.textContent = problem;
+  }
+
   newVideo() {
     const video = h('video', { playsinline: true, preload: 'auto' });
     if (this.airplayCapable) video.setAttribute('x-webkit-airplay', 'allow');
@@ -598,25 +629,10 @@ export class Player {
     on('play', () => { this.playBtn.textContent = '⏸'; this.mediaState('playing'); this.wake(); });
     on('pause', () => { this.pausedAt = Date.now(); this.playBtn.textContent = '▶'; this.mediaState('paused'); this.saveProgress(); this.wake(); });
     on('waiting', () => {
-      this.status.textContent = 'Loading…';
       // A stall while playing (not right after starting or seeking) is what Auto steps down for
       if (this.playingSince && performance.now() - this.playingSince > 4000 && !video.seeking) this.stalls.push(performance.now());
     });
-    on('playing', () => { this.status.textContent = ''; this.playingSince ??= performance.now(); this.recovering = false; });
-    // Loading… is also over once there is enough to play, whether or not a new 'playing' comes (a stall that ends paused, a seek)
-    const doneLoading = () => { if (this.status.textContent === 'Loading…' && video.readyState >= 3) this.status.textContent = ''; };
-    on('canplay', doneLoading);
-    on('seeked', doneLoading);
-    on('timeupdate', doneLoading);
-    // And once the picture is moving, whatever events came (a stall can end with no 'playing' and readyState still low)
-    let lastTime = -1;
-    on('seeking', () => { lastTime = -1; });
-    on('timeupdate', () => {
-      const t = video.currentTime;
-      if (!video.paused && !video.seeking && lastTime >= 0 && t > lastTime &&
-          (this.status.textContent === 'Loading…' || this.status.textContent === 'Starting…')) this.status.textContent = '';
-      lastTime = t;
-    });
+    on('playing', () => { this.playingSince ??= performance.now(); this.recovering = false; });
     on('ended', () => this.onEnded());
     on('error', () => {
       if (!this.session) return;
@@ -624,7 +640,7 @@ export class Player {
       // computer slept, the server restarted), not a file this browser can't play
       if (this.nearEnd()) { this.onEnded(); return; }   // ran out just before the end it said: finished
       if (this.session.mode === 'Direct' && this.playingSince && this.recoverStream()) return;
-      this.status.textContent = 'This video can\'t be played here.';
+      this.problem = 'This video can\'t be played here.';
     });
     if (this.airplayCapable) {
       on('webkitplaybacktargetavailabilitychanged', e => { this.airplayBtn.hidden = e.availability !== 'available'; });
@@ -763,14 +779,14 @@ export class Player {
         if (this.nearEnd()) { this.onEnded(); return; }
         // The stream went away (stopped as idle, the server restarted)
         if (data.type === Hls.ErrorTypes.NETWORK_ERROR && this.recoverStream()) return;
-        this.status.textContent = 'Playback error: ' + (data.details ?? data.type);
+        this.problem = 'Playback error: ' + (data.details ?? data.type);
       });
       hls.loadSource(s.url);
       hls.attachMedia(video);
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
       native(s.url);   // Safari plays HLS itself
     } else {
-      this.status.textContent = 'This browser can\'t play HLS.';
+      this.problem = 'This browser can\'t play HLS.';
     }
     if (active) this.hls = hls;
     return hls;
@@ -888,7 +904,7 @@ export class Player {
     this.session = null;
     if (old) api(`/api/play/${old}`, { method: 'DELETE' }).catch(() => {});
     try { await this.start(at, { autoplay: !(keepPaused && wasPaused) }); }
-    catch (e) { this.status.textContent = e.message; }
+    catch (e) { this.problem = e.message; }
   }
 
   togglePlay() {
@@ -921,7 +937,7 @@ export class Player {
   // idle too, so the next Play starts it. Playing: a new one from here at once, and again later if that one goes
   // too (`recovering` is cleared when it plays). False when it already tried and the new one failed before playing.
   recoverStream() {
-    if (this.video.paused) { this.stale = true; this.status.textContent = ''; return true; }
+    if (this.video.paused) { this.stale = true; return true; }
     if (this.recovering) return false;
     this.recovering = true;
     this.restart(this.position());
@@ -964,14 +980,14 @@ export class Player {
     this.session = null;
     this.detach();
     api(`/api/play/${id}`, { method: 'DELETE' }).catch(() => {});
-    this.status.textContent = 'Stopped';
+    this.stopped = true;
     this.playBtn.textContent = '▶';
     this.mediaState('none');
   }
 
   async resume() {
     try { await this.start(this.stoppedAt ?? null); }
-    catch (e) { this.status.textContent = e.message; }
+    catch (e) { this.problem = e.message; }
   }
 
   key(e) {
@@ -1091,7 +1107,6 @@ export class Player {
   // restarted as H.264 at the same spot, as for a Chromecast, and Auto quality rests while the TV plays
   async airplayChanged() {
     const wireless = !!this.video.webkitCurrentPlaybackTargetIsWireless;
-    this.status.textContent = wireless ? 'Playing on the AirPlay device' : '';
     if (wireless && !this.forCast) {
       this.forCast = true;
       // (and PGS subtitles burned in, which this screen would draw but the TV can't)
@@ -1134,6 +1149,7 @@ export class Player {
     this.pending = null;
     this.saveProgress(true);
     clearInterval(this.monitor);
+    clearInterval(this.statusTimer);
     clearTimeout(this.idleTimer);
     this.sizeWatch?.disconnect();
     removeEventListener('pagehide', this.onPageHide);

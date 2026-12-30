@@ -134,7 +134,8 @@ th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--bord
 .player video { width: 100%; max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px); display: block; background: #000; }
 /* A stream getting ready to take over (handover in player.js): laid over the one playing, out of sight, until the swap */
 .player video.standby { position: absolute; inset: 0; height: 100%; opacity: 0; pointer-events: none; }
-.player .spinner { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; pointer-events: none; font-size: 14px; }
+/* What went wrong, over the picture there isn't; Loading… and the like are in the controls, in the info's place */
+.player .problem { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; pointer-events: none; font-size: 14px; }
 .controls { display: grid; gap: 8px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); }
 .controls .seek { width: 100%; }
 .controls .time { font-variant-numeric: tabular-nums; min-width: 110px; }
@@ -194,7 +195,8 @@ body.theater .controls .hide-controls { display: inline-block; }
 .flash.on { opacity: 1; }
 .flash-title { font-size: clamp(18px, 2.4vw, 34px); font-weight: 600; }
 .flash-sub { font-size: clamp(13px, 1.4vw, 20px); opacity: .8; margin-top: 2px; }
-.player .spinner:empty { display: none; }
+.player .problem:empty, .play-status:empty { display: none; }
+.play-status:not(:empty) + .muted { display: none; }
 .player { cursor: pointer; }
 
 /* Transport buttons and volume */

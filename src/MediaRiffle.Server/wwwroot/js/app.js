@@ -1319,7 +1319,7 @@ async function playView(fileId) {
     await p.start(resumeAsked ? null : 0);
     if (!resumeAsked && saved > 30 && !details.summary.finished && details.summary.duration - saved > 60) p.offerResume(saved);
   }
-  catch (e) { p.status.textContent = e.message; }
+  catch (e) { p.problem = e.message; }
 }
 
 // ── Admin ────────────────────────────────────────────────────────────────────

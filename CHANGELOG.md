@@ -8,6 +8,9 @@
 - _...Add new stuff here..._
 
 ### 🐞 Bug fixes
+- **Loading… no longer sits over the picture**: it's in the controls now, where the stream's kind is shown (in full
+  screen, with the controls), and goes by whether the video is moving, so it can't stay behind while it plays or after
+  changing the quality or audio while paused. Only what went wrong still shows over the picture.
 - _...Add new stuff here..._
 
 ## 0.24.0
