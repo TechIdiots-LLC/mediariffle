@@ -2,16 +2,21 @@
 
 ## master
 ### ✨ Features and improvements
+- _...Add new stuff here..._
+
+### 🐞 Bug fixes
+- _...Add new stuff here..._
+
+## 0.25.0
+### ✨ Features and improvements
 - **Suggested**: a row on the Shows and Movies tabs, beside Continue watching, of what you could watch next: what's
   new, then what you haven't watched, then what you haven't seen for longest. It changes daily, leaves out what you've
   hidden, and Customize moves or hides it.
-- _...Add new stuff here..._
 
 ### 🐞 Bug fixes
 - **Loading… no longer sits over the picture**: it's in the controls now, where the stream's kind is shown (in full
   screen, with the controls), and goes by whether the video is moving, so it can't stay behind while it plays or after
   changing the quality or audio while paused. Only what went wrong still shows over the picture.
-- _...Add new stuff here..._
 
 ## 0.24.0
 ### ✨ Features and improvements
